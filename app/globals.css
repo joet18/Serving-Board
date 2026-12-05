@@ -25,3 +25,20 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* the header church leaf animation */
+@keyframes floatLeaf {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(8deg);
+  }
+}
+
+.animate-leaf-slow {
+  animation: floatLeaf 5.5s ease-in-out infinite;
+}
+
+.animate-leaf-delayed {
+  animation: floatLeaf 6.8s ease-in-out 1.4s infinite;
+}
