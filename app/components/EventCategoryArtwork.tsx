@@ -543,6 +543,34 @@ const artworkByCategory: Partial<Record<EventCategory, React.ReactNode>> = {
   ),
 };
 
+export function AddEventCardArtwork({
+  className = "absolute inset-0",
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      className={`pointer-events-none select-none overflow-hidden ${className}`}
+      style={{
+        WebkitMaskImage:
+          "linear-gradient(to bottom, transparent 0%, black 8%, black 98%, transparent 100%), linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%)",
+        WebkitMaskComposite: "source-in",
+        maskImage:
+          "linear-gradient(to bottom, transparent 0%, black 8%, black 98%, transparent 100%), linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%)",
+        maskComposite: "intersect",
+      }}
+      aria-hidden="true"
+    >
+      <img
+        src="/images/addEventServe.jpeg"
+        alt=""
+        aria-hidden="true"
+        className="w-full h-full object-cover object-bottom mix-blend-multiply opacity-95 select-none"
+      />
+    </div>
+  );
+}
+
 export function EventCategoryArtwork({
   category,
 }: {

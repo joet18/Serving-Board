@@ -1,8 +1,9 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, type CSSProperties } from "react";
 import { ServingBoardLogo, NavTabItem, SidebarLeafFooter } from "./components";
 import { HeaderChurchBackdrop } from "../components/HeaderChurchBackdrop";
 import { EventCard, type ServingEvent } from "../components/eventCardComponent";
+import { AddEventCard } from "../components/AddEventCard";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -11,7 +12,10 @@ import {
   LogOut,
 } from "lucide-react";
 import { EventCategoryArtwork } from "../components/EventCategoryArtwork";
-import { SearchFilterBar, type CategoryFilter } from "../components/searchFiterbar";
+import {
+  SearchFilterBar,
+  type CategoryFilter,
+} from "../components/searchFiterbar";
 
 const events: ServingEvent[] = [
   {
@@ -126,6 +130,15 @@ export default function BoardPage() {
       return matchesCategory && matchesQuery;
     });
   }, [searchQuery, selectedCategory]);
+
+  const eventCount = filteredEvents.length;
+
+  // Keep the 3:4 motivational card fixed at top-right (directly beneath SearchFilterBar)
+  // across every search and filter state, including 0 results, while events fill around it.
+  const topEvents = filteredEvents.slice(0, 4);
+  const topCount = topEvents.length;
+  const bottomEvents = filteredEvents.slice(4);
+  const bottomRemainder = bottomEvents.length % 3;
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#e8f4ed] via-[#fafffc] to-[#d5ebdf] text-[#123d30]">
@@ -254,29 +267,74 @@ export default function BoardPage() {
                 }}
               />
 
-              {filteredEvents.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                  {filteredEvents.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                  ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1fr_1fr_clamp(300px,25vw,370px)] gap-5">
+                {/* Top-left 2-col area beside the pinned RHS portrait card (flattens below xl) */}
+                <div className="contents xl:col-span-2 xl:grid xl:grid-cols-2 xl:gap-5">
+                  {eventCount > 0 ? (
+                    topEvents.map((event, idx) => {
+                      const spanTwo =
+                        topCount <= 2 || (topCount === 3 && idx === 2);
+
+                      return (
+                        <div
+                          key={event.id}
+                          style={{ "--ev-order": idx } as CSSProperties}
+                          className={`flex flex-col order-[var(--ev-order)] xl:order-none [&>article]:flex-1 ${
+                            spanTwo ? "xl:col-span-2" : ""
+                          }`}
+                        >
+                          <EventCard event={event} />
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="xl:col-span-2 flex flex-col items-center justify-center rounded-2xl border border-[#CCE3D7] bg-white/80 p-10 text-center">
+                      <p className="text-sm font-medium text-[#153829]">
+                        No serving opportunities match your search.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery("");
+                          setSelectedCategory("All");
+                        }}
+                        className="mt-3 rounded-full bg-[#153829] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1E4D39] transition cursor-pointer"
+                      >
+                        Reset filters
+                      </button>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="rounded-2xl border border-[#CCE3D7] bg-white/80 p-10 text-center">
-                  <p className="text-sm font-medium text-[#153829]">
-                    No serving opportunities match your search.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery("");
-                      setSelectedCategory("All");
-                    }}
-                    className="mt-3 rounded-full bg-[#153829] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1E4D39] transition cursor-pointer"
-                  >
-                    Reset filters
-                  </button>
-                </div>
-              )}
+
+                {/* Fixed RHS portrait card directly beneath SearchFilterBar */}
+                <AddEventCard
+                  className="order-[999] xl:order-none xl:col-start-3 xl:row-start-1"
+                  onOpenCreateModal={() => {
+                    // TODO: wire up create-event modal
+                  }}
+                />
+
+                {/* Full-width 3-col rows underneath the top band */}
+                {bottomEvents.map((event, idx) => {
+                  const isLast = idx === bottomEvents.length - 1;
+                  const colSpan =
+                    isLast && bottomRemainder === 1
+                      ? "xl:col-span-3"
+                      : isLast && bottomRemainder === 2
+                        ? "xl:col-span-2"
+                        : "";
+
+                  return (
+                    <div
+                      key={event.id}
+                      style={{ "--ev-order": idx + 4 } as CSSProperties}
+                      className={`flex flex-col order-[var(--ev-order)] xl:order-none [&>article]:flex-1 ${colSpan}`}
+                    >
+                      <EventCard event={event} />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
         </div>

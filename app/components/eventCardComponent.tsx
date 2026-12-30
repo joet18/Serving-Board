@@ -85,42 +85,43 @@ export function EventCard({ event, onSelect, artwork }: EventCardProps) {
   return (
     <article
       onClick={() => onSelect?.(event)}
-      className="group relative flex flex-col justify-between min-h-[168px] rounded-[22px] bg-white border border-[#DCEAE2] p-5 shadow-[0_2px_12px_rgba(21,56,41,0.04)] hover:shadow-[0_6px_20px_rgba(21,56,41,0.08)] hover:border-[#B5D3C3] transition-all duration-200 overflow-hidden cursor-pointer select-none"
+      className="@container group relative flex h-full flex-col justify-between min-h-[168px] rounded-[22px] bg-white border border-[#DCEAE2] p-4 @[340px]:p-5 @[520px]:p-6 @[760px]:p-7 shadow-[0_2px_12px_rgba(21,56,41,0.04)] hover:shadow-[0_6px_20px_rgba(21,56,41,0.08)] hover:border-[#B5D3C3] transition-all duration-200 overflow-hidden cursor-pointer select-none"
     >
-      {/* Right-Side Soft Sage Atmospheric Wash + Swappable Inline Artwork */}
+      {/* Right-Side Soft Sage Atmospheric Wash + Responsive Inline Artwork */}
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 w-[55%] bg-gradient-to-l from-[#CCE3D7]/80 via-[#E3F1EA]/45 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[48%] @[340px]:w-[55%] @[520px]:w-[50%] @[760px]:w-[45%] bg-gradient-to-l from-[#CCE3D7]/80 via-[#E3F1EA]/45 to-transparent transition-all duration-300"
         aria-hidden="true"
       >
-        <div className="absolute right-6 bottom-0 h-[92%] w-40 flex items-end justify-center opacity-90 group-hover:scale-105 transition-transform duration-300">
+        <div className="absolute right-2 @[340px]:right-6 @[520px]:right-7 @[760px]:right-10 bottom-0 h-[92%] max-h-[180px] @[520px]:max-h-[260px] @[760px]:max-h-[300px] w-28 @[340px]:w-40 @[520px]:w-56 @[760px]:w-72 flex items-end justify-center opacity-75 @[340px]:opacity-90 @[520px]:opacity-95 group-hover:scale-105 transition-transform duration-300">
           {artwork ?? <EventCategoryArtwork category={event.category} />}
         </div>
       </div>
 
-      {/* Left Content Stack */}
-      <div className="relative z-10 max-w-[68%]">
-        {/* Category Pill */}
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CEE5D9] px-3 py-1 text-xs font-semibold text-[#153829]">
+      {/* Top Content: Category Pill */}
+      <div className="relative z-10 max-w-[74%] @[340px]:max-w-[68%] @[520px]:max-w-[64%] @[760px]:max-w-[62%]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CEE5D9] px-2.5 @[340px]:px-3 @[760px]:px-3.5 py-1 @[760px]:py-1.5 text-[11px] @[340px]:text-xs font-semibold text-[#153829]">
           {categoryIcons[event.category]}
           <span>{event.category}</span>
         </span>
+      </div>
 
-        {/* Title & Subtitle */}
-        <h3 className="mt-3 text-[19px] font-bold tracking-tight text-[#12261E] leading-snug">
+      {/* Middle Content: Title & Subtitle (vertically balanced when card stretches) */}
+      <div className="relative z-10 my-auto py-2 max-w-[74%] @[340px]:max-w-[68%] @[520px]:max-w-[64%] @[760px]:max-w-[62%]">
+        <h3 className="text-[16px] @[340px]:text-[19px] @[520px]:text-[22px] @[760px]:text-[26px] font-bold tracking-tight text-[#12261E] leading-snug">
           {event.title}
         </h3>
-        <p className="mt-1 text-xs sm:text-[13px] text-[#4C6B5D] line-clamp-1">
+        <p className="mt-1 @[520px]:mt-1.5 text-xs @[340px]:text-[13px] @[520px]:text-[14px] @[760px]:text-[15px] @[760px]:max-w-xl text-[#4C6B5D] line-clamp-1 @[520px]:line-clamp-2">
           {event.description}
         </p>
       </div>
 
       {/* Bottom Row: Date + Headcount on Left, Circular Arrow on Right */}
-      <div className="relative z-10 mt-5 flex items-center justify-between">
-        <div className="flex items-center gap-3 text-xs font-medium text-[#2A4B3D]">
+      <div className="relative z-10 mt-3 @[340px]:mt-4 @[520px]:mt-5 flex flex-wrap items-center justify-between gap-2.5 @[340px]:gap-3">
+        <div className="flex flex-wrap items-center gap-x-2.5 @[340px]:gap-x-3 @[520px]:gap-x-4 @[760px]:gap-x-3 gap-y-1.5 text-[11px] @[340px]:text-xs @[520px]:text-[13px] font-medium text-[#2A4B3D]">
           {/* Date */}
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 @[760px]:rounded-full @[760px]:border @[760px]:border-[#D4E6DC] @[760px]:bg-[#EBF4EF]/90 @[760px]:px-3 @[760px]:py-1.5">
             <svg
-              className="w-4 h-4 text-[#4C7A65]"
+              className="w-3.5 h-3.5 @[340px]:w-4 @[340px]:h-4 shrink-0 text-[#4C7A65]"
               viewBox="0 0 20 20"
               fill="currentColor"
               aria-hidden="true"
@@ -134,13 +135,16 @@ export function EventCard({ event, onSelect, artwork }: EventCardProps) {
             <span>{event.date}</span>
           </span>
 
-          {/* Subtle Vertical Divider */}
-          <span className="h-3.5 w-[1px] bg-[#C8DDD2]" aria-hidden="true" />
+          {/* Subtle Vertical Divider (hidden when narrow or in wide pill layout) */}
+          <span
+            className="hidden @[340px]:inline-block @[760px]:hidden h-3.5 w-[1px] bg-[#C8DDD2]"
+            aria-hidden="true"
+          />
 
           {/* Volunteer Count */}
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 @[760px]:rounded-full @[760px]:border @[760px]:border-[#D4E6DC] @[760px]:bg-[#EBF4EF]/90 @[760px]:px-3 @[760px]:py-1.5">
             <svg
-              className="w-4 h-4 text-[#4C7A65]"
+              className="w-3.5 h-3.5 @[340px]:w-4 @[340px]:h-4 shrink-0 text-[#4C7A65]"
               viewBox="0 0 20 20"
               fill="currentColor"
               aria-hidden="true"
@@ -157,10 +161,10 @@ export function EventCard({ event, onSelect, artwork }: EventCardProps) {
         <button
           type="button"
           aria-label={`View ${event.title}`}
-          className="w-8 h-8 rounded-full bg-white/90 border border-[#CFE2D8] flex items-center justify-center text-[#153829] shadow-xs group-hover:bg-[#153829] group-hover:text-white group-hover:border-[#153829] transition-colors"
+          className="shrink-0 w-8 h-8 @[520px]:w-9 @[520px]:h-9 @[760px]:w-10 @[760px]:h-10 rounded-full bg-white/90 border border-[#CFE2D8] flex items-center justify-center text-[#153829] shadow-xs group-hover:bg-[#153829] group-hover:text-white group-hover:border-[#153829] transition-colors"
         >
           <svg
-            className="w-4 h-4"
+            className="w-4 h-4 @[760px]:w-[18px] @[760px]:h-[18px]"
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"
