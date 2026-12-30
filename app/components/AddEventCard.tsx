@@ -13,9 +13,8 @@ export function AddEventCard({
   className = "",
 }: AddEventCardProps) {
   return (
-    <article
-      className={`group relative flex aspect-[3/4] w-full flex-col items-center overflow-hidden rounded-[24px] border border-[#DCEAE2]/60 border-t-white/85 bg-gradient-to-b from-[#f4faf6]/75 via-[#eef6f1]/90 to-[#e3f0e8] shadow-[0_14px_32px_-10px_rgba(21,56,41,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-10px_rgba(21,56,41,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] md:max-h-[480px] xl:max-h-none ${className}`}
-    >
+    <div className={`animate-fade-up [animation-delay:120ms] ${className}`}>
+      <article className="group relative flex aspect-[3/4] w-full flex-col items-center overflow-hidden rounded-[24px] border border-[#DCEAE2]/60 border-t-white/85 bg-gradient-to-b from-[#f4faf6]/75 via-[#eef6f1]/90 to-[#e3f0e8] shadow-[0_14px_32px_-10px_rgba(21,56,41,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-10px_rgba(21,56,41,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] md:max-h-[480px] xl:max-h-none">
       {/* Full-bleed blended portrait artwork with soft upper edge fade */}
       <AddEventCardArtwork className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.02]" />
 
@@ -65,6 +64,7 @@ export function AddEventCard({
           <span>New Event</span>
         </button>
       </div>
-    </article>
+      </article>
+    </div>
   );
 }

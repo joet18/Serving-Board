@@ -174,7 +174,7 @@ export function SearchFilterBar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onCategoryChange(category)}
-              className={`shrink-0 h-10 inline-flex items-center gap-2 rounded-full px-4 text-xs font-medium transition cursor-pointer ${
+              className={`shrink-0 h-10 inline-flex items-center gap-2 rounded-full px-4 text-xs font-medium transition active:scale-[0.96] cursor-pointer ${
                 isActive
                   ? "bg-[#153829] text-white shadow-[0_3px_12px_rgba(21,56,41,0.22)] ring-2 ring-[#CCE3D7]/70"
                   : "bg-white/95 text-[#1B4332] border border-[#DCECE4] shadow-[0_2px_8px_rgba(21,56,41,0.03)] hover:bg-[#E8F4EE] hover:border-[#C2DDD0]"
@@ -192,7 +192,7 @@ export function SearchFilterBar({
         type="button"
         onClick={onToggleFilterDrawer}
         aria-label="Filter options"
-        className="shrink-0 h-11 w-11 rounded-full bg-white/95 border border-[#DCECE4] text-[#153829] flex items-center justify-center shadow-[0_2px_10px_rgba(21,56,41,0.04)] hover:bg-[#E8F4EE] hover:border-[#C2DDD0] transition cursor-pointer"
+        className="shrink-0 h-11 w-11 rounded-full bg-white/95 border border-[#DCECE4] text-[#153829] flex items-center justify-center shadow-[0_2px_10px_rgba(21,56,41,0.04)] hover:bg-[#E8F4EE] hover:border-[#C2DDD0] transition active:scale-[0.96] cursor-pointer"
       >
         <svg
           viewBox="0 0 20 20"

@@ -127,7 +127,7 @@ export function EventCard({
   return (
     <article
       onClick={() => onSelect?.(event)}
-      className="@container group relative flex h-full flex-col justify-between min-h-[168px] rounded-[22px] bg-white border border-[#DCEAE2] p-4 @[340px]:p-5 @[520px]:p-6 @[760px]:p-7 shadow-[0_2px_12px_rgba(21,56,41,0.04)] hover:shadow-[0_6px_20px_rgba(21,56,41,0.08)] hover:border-[#B5D3C3] transition-all duration-200 overflow-hidden cursor-pointer select-none"
+      className="@container group relative flex h-full flex-col justify-between min-h-[168px] rounded-[22px] bg-white border border-[#DCEAE2] p-4 @[340px]:p-5 @[520px]:p-6 @[760px]:p-7 shadow-[0_2px_12px_rgba(21,56,41,0.04)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(21,56,41,0.08)] hover:border-[#B5D3C3] transition-all duration-200 overflow-hidden cursor-pointer select-none"
     >
       {/* Right-Side Soft Sage Atmospheric Wash + Responsive Inline Artwork */}
       <div
@@ -154,7 +154,7 @@ export function EventCard({
               void onDelete?.(event);
             }
           }}
-          className={`absolute top-3 right-3 @[340px]:top-3.5 @[340px]:right-3.5 @[520px]:top-4 @[520px]:right-4 z-20 w-7 h-7 @[340px]:w-8 @[340px]:h-8 @[760px]:w-9 @[760px]:h-9 rounded-full border flex items-center justify-center shadow-xs transition-colors ${
+          className={`absolute top-3 right-3 @[340px]:top-3.5 @[340px]:right-3.5 @[520px]:top-4 @[520px]:right-4 z-20 w-7 h-7 @[340px]:w-8 @[340px]:h-8 @[760px]:w-9 @[760px]:h-9 rounded-full border flex items-center justify-center shadow-xs transition-all duration-150 active:scale-[0.92] disabled:active:scale-100 ${
             isDeleting
               ? "cursor-wait border-red-200 bg-red-50 text-red-700"
               : "cursor-pointer border-red-200/80 bg-white/90 text-red-600 hover:border-red-600 hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
@@ -287,7 +287,7 @@ export function EventCard({
               void onToggleEnroll?.(event);
             }
           }}
-          className={`group/btn shrink-0 w-8 h-8 @[520px]:w-9 @[520px]:h-9 @[760px]:w-10 @[760px]:h-10 rounded-full border flex items-center justify-center shadow-xs transition-colors ${
+          className={`group/btn shrink-0 w-8 h-8 @[520px]:w-9 @[520px]:h-9 @[760px]:w-10 @[760px]:h-10 rounded-full border flex items-center justify-center shadow-xs transition-all duration-150 active:scale-[0.92] disabled:active:scale-100 ${
             isEnrolling
               ? "cursor-wait border-[#CFE2D8] bg-[#E3F1EA] text-[#153829]"
               : isEnrolled

@@ -251,7 +251,7 @@ export default function AboutPage() {
       <header
         className={`relative flex items-center justify-between gap-4 pr-0 pt-0 pb-6 overflow-hidden transition-all duration-300 ease-in-out ${contentPadding}`}
       >
-        <div className="relative z-10 max-w-xl shrink-0 pt-10">
+        <div className="animate-fade-up relative z-10 max-w-xl shrink-0 pt-10">
           <p className="inline-flex items-center gap-2 rounded-full border border-[#CCE3D7] bg-white/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#3A6351] shadow-xs">
             About Serving Board
           </p>
@@ -311,10 +311,11 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {WHY_WE_SERVE_ITEMS.map(({ title, description, icon: Icon }) => (
+            {WHY_WE_SERVE_ITEMS.map(({ title, description, icon: Icon }, idx) => (
               <article
                 key={title}
-                className="rounded-[22px] border border-[#DCEAE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,56,41,0.04)] transition-all duration-200 hover:border-[#B5D3C3] hover:shadow-[0_6px_20px_rgba(21,56,41,0.08)]"
+                style={{ animationDelay: `${idx * 80}ms` }}
+                className="animate-fade-up rounded-[22px] border border-[#DCEAE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,56,41,0.04)] transition-all duration-200 hover:border-[#B5D3C3] hover:shadow-[0_6px_20px_rgba(21,56,41,0.08)]"
               >
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E3F1EA] text-[#153829]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
@@ -333,7 +334,7 @@ export default function AboutPage() {
         {/* 3. Live Serving Impact Strip */}
         <section
           aria-labelledby="serving-impact-heading"
-          className="relative overflow-hidden rounded-3xl bg-[#164E3B] px-6 py-8 sm:px-8 sm:py-9 text-white shadow-[0_14px_34px_-12px_rgba(16,42,30,0.4)]"
+          className="animate-fade-up [animation-delay:200ms] relative overflow-hidden rounded-3xl bg-[#164E3B] px-6 py-8 sm:px-8 sm:py-9 text-white shadow-[0_14px_34px_-12px_rgba(16,42,30,0.4)]"
         >
           <div
             className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#A5DEC0]/10 blur-2xl"

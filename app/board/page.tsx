@@ -591,7 +591,7 @@ function BoardPageContent() {
           {/* Hero section */}
           <header className="relative flex items-center justify-between gap-4 pl-8 pr-0 pt-0 pb-4 overflow-hidden">
             {/* Left: Greeting */}
-            <div className="relative z-10 shrink-0 pt-8">
+            <div className="animate-fade-up relative z-10 shrink-0 pt-8">
               <p className="text-lg text-[#52796a]">Welcome back,</p>
               <h1 className="text-5xl font-semibold tracking-tight">
                 {username}
@@ -643,7 +643,7 @@ function BoardPageContent() {
                 <div
                   role="tablist"
                   aria-label="My Events view"
-                  className="inline-flex items-center rounded-full border border-[#CCE3D7] bg-white/80 p-1 shadow-[0_2px_8px_rgba(21,56,41,0.04)]"
+                  className="animate-fade-in inline-flex items-center rounded-full border border-[#CCE3D7] bg-white/80 p-1 shadow-[0_2px_8px_rgba(21,56,41,0.04)]"
                 >
                   <button
                     type="button"
@@ -677,7 +677,7 @@ function BoardPageContent() {
               {enrollError && (
                 <div
                   role="alert"
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50/90 px-4 py-2.5 text-xs font-medium text-red-900"
+                  className="animate-fade-in flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50/90 px-4 py-2.5 text-xs font-medium text-red-900"
                 >
                   <span>{enrollError}</span>
                   <button
@@ -740,8 +740,13 @@ function BoardPageContent() {
                       return (
                         <div
                           key={event.id}
-                          style={{ "--ev-order": idx } as CSSProperties}
-                          className={`flex flex-col order-[var(--ev-order)] xl:order-none [&>article]:flex-1 ${
+                          style={
+                            {
+                              "--ev-order": idx,
+                              animationDelay: `${Math.min(idx, 6) * 45}ms`,
+                            } as CSSProperties
+                          }
+                          className={`animate-card-enter flex flex-col order-[var(--ev-order)] xl:order-none [&>article]:flex-1 ${
                             spanTwo ? "xl:col-span-2" : ""
                           }`}
                         >
@@ -808,8 +813,13 @@ function BoardPageContent() {
                     return (
                       <div
                         key={event.id}
-                        style={{ "--ev-order": idx + 4 } as CSSProperties}
-                        className={`flex flex-col order-[var(--ev-order)] xl:order-none [&>article]:flex-1 ${colSpan}`}
+                        style={
+                          {
+                            "--ev-order": idx + 4,
+                            animationDelay: `${Math.min(idx, 6) * 45}ms`,
+                          } as CSSProperties
+                        }
+                        className={`animate-card-enter flex flex-col order-[var(--ev-order)] xl:order-none [&>article]:flex-1 ${colSpan}`}
                       >
                         <EventCard
                             event={event}

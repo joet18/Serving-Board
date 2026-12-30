@@ -176,11 +176,11 @@ export function CreateEventModal({
         onClick={() => {
           if (!isSubmittingRef.current) onCloseRef.current();
         }}
-        className="fixed inset-0 bg-[#0d241a]/45 backdrop-blur-xs cursor-pointer disabled:cursor-default"
+        className="animate-fade-in fixed inset-0 bg-[#0d241a]/45 backdrop-blur-xs cursor-pointer disabled:cursor-default"
       />
 
       {/* Overlaying Card */}
-      <div className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[#CCE3D7] bg-[#F2F8F5] p-6 text-[#153829] shadow-[0_24px_60px_rgba(13,36,26,0.28)]">
+      <div className="animate-modal-pop relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[#CCE3D7] bg-[#F2F8F5] p-6 text-[#153829] shadow-[0_24px_60px_rgba(13,36,26,0.28)]">
         <div className="flex items-start justify-between gap-4 border-b border-[#DCECE4] pb-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F1EA] px-3 py-1 text-xs font-medium text-[#153829]">
