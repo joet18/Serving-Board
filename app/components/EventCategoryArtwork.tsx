@@ -571,10 +571,50 @@ export function AddEventCardArtwork({
   );
 }
 
+const customCategoryArtwork = (
+  <svg
+    viewBox="0 0 160 150"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-full h-full object-contain"
+    aria-hidden="true"
+  >
+    {/* Subtle sage leaf silhouette */}
+    <path
+      d="M42 126C44 78 82 46 134 36C124 88 92 122 42 126Z"
+      fill="#77BA98"
+      fillOpacity="0.45"
+    />
+    <path
+      d="M42 126C78 124 114 96 134 36C100 72 72 98 42 126Z"
+      fill="#3B7A5D"
+      fillOpacity="0.38"
+    />
+    <path
+      d="M42 126C74 96 104 68 132 39"
+      stroke="#1F4E39"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeOpacity="0.4"
+    />
+    {/* Accent sparkles */}
+    <path
+      d="M52 44L54.8 52.2L63 55L54.8 57.8L52 66L49.2 57.8L41 55L49.2 52.2L52 44Z"
+      fill="#4E9A76"
+      fillOpacity="0.65"
+    />
+    <path
+      d="M118 96L119.8 101.2L125 103L119.8 104.8L118 110L116.2 104.8L111 103L116.2 101.2L118 96Z"
+      fill="#3B7A5D"
+      fillOpacity="0.55"
+    />
+  </svg>
+);
+
 export function EventCategoryArtwork({
   category,
 }: {
   category: EventCategory;
 }) {
-  return artworkByCategory[category] ?? null;
+  return artworkByCategory[category] ?? customCategoryArtwork;
 }

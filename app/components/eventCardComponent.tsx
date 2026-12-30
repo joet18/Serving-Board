@@ -3,15 +3,20 @@
 import React from "react";
 import { EventCategoryArtwork } from "./EventCategoryArtwork";
 
+export const DEFAULT_CATEGORIES = [
+  "Worship",
+  "Outreach",
+  "Media",
+  "Cleaning",
+  "Kids",
+  "Coordinators",
+  "Sound",
+  "Admin",
+] as const;
+
 export type EventCategory =
-  | "Worship"
-  | "Outreach"
-  | "Media"
-  | "Cleaning"
-  | "Kids"
-  | "Coordinators"
-  | "Admin"
-  | "Sound";
+  | (typeof DEFAULT_CATEGORIES)[number]
+  | (string & {});
 
 export interface ServingEvent {
   id: string;
@@ -21,15 +26,38 @@ export interface ServingEvent {
   date: string;
   spotsFilled: number;
   spotsTotal: number;
+  isEnrolled?: boolean;
+  creatorId?: string | null;
+  isSeeded?: boolean;
 }
 
 interface EventCardProps {
   event: ServingEvent;
   onSelect?: (event: ServingEvent) => void;
+  onToggleEnroll?: (event: ServingEvent) => Promise<void> | void;
+  isEnrolling?: boolean;
+  canDelete?: boolean;
+  onDelete?: (event: ServingEvent) => Promise<void> | void;
+  isDeleting?: boolean;
   artwork?: React.ReactNode;
 }
 
-const categoryIcons: Record<EventCategory, React.ReactNode> = {
+const fallbackCategoryIcon = (
+  <svg
+    className="w-3.5 h-3.5"
+    viewBox="0 0 20 20"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path
+      fillRule="evenodd"
+      d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z"
+      clipRule="evenodd"
+    />
+  </svg>
+);
+
+const categoryIcons: Partial<Record<string, React.ReactNode>> = {
   Worship: (
     <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
       <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z" />
@@ -81,7 +109,21 @@ const categoryIcons: Record<EventCategory, React.ReactNode> = {
   ),
 };
 
-export function EventCard({ event, onSelect, artwork }: EventCardProps) {
+export function EventCard({
+  event,
+  onSelect,
+  onToggleEnroll,
+  isEnrolling = false,
+  canDelete = false,
+  onDelete,
+  isDeleting = false,
+  artwork,
+}: EventCardProps) {
+  const isEnrolled = Boolean(event.isEnrolled);
+  const isFull =
+    !isEnrolled && event.spotsTotal > 0 && event.spotsFilled >= event.spotsTotal;
+  const buttonDisabled = isEnrolling || isDeleting || isFull;
+
   return (
     <article
       onClick={() => onSelect?.(event)}
@@ -97,10 +139,69 @@ export function EventCard({ event, onSelect, artwork }: EventCardProps) {
         </div>
       </div>
 
+      {/* Upper-Right Creator-Only Delete Button */}
+      {canDelete && (
+        <button
+          type="button"
+          disabled={isDeleting || isEnrolling}
+          aria-label={
+            isDeleting ? `Deleting ${event.title}` : `Delete ${event.title}`
+          }
+          title={isDeleting ? "Deleting..." : "Delete event"}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!isDeleting && !isEnrolling) {
+              void onDelete?.(event);
+            }
+          }}
+          className={`absolute top-3 right-3 @[340px]:top-3.5 @[340px]:right-3.5 @[520px]:top-4 @[520px]:right-4 z-20 w-7 h-7 @[340px]:w-8 @[340px]:h-8 @[760px]:w-9 @[760px]:h-9 rounded-full border flex items-center justify-center shadow-xs transition-colors ${
+            isDeleting
+              ? "cursor-wait border-red-200 bg-red-50 text-red-700"
+              : "cursor-pointer border-red-200/80 bg-white/90 text-red-600 hover:border-red-600 hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          }`}
+        >
+          {isDeleting ? (
+            <svg
+              className="h-3.5 w-3.5 animate-spin @[340px]:h-4 @[340px]:w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                strokeWidth="3"
+              />
+              <path
+                className="opacity-90"
+                fill="currentColor"
+                d="M12 3a9 9 0 019 9h-3a6 6 0 00-6-6V3z"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="w-3.5 h-3.5 @[340px]:w-4 @[340px]:h-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h12M8 6V4h4v2M6 6l.8 10a1 1 0 001 .9h4.4a1 1 0 001-.9L14 6" />
+            </svg>
+          )}
+        </button>
+      )}
+
       {/* Top Content: Category Pill */}
       <div className="relative z-10 max-w-[74%] @[340px]:max-w-[68%] @[520px]:max-w-[64%] @[760px]:max-w-[62%]">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CEE5D9] px-2.5 @[340px]:px-3 @[760px]:px-3.5 py-1 @[760px]:py-1.5 text-[11px] @[340px]:text-xs font-semibold text-[#153829]">
-          {categoryIcons[event.category]}
+          {categoryIcons[event.category] ?? fallbackCategoryIcon}
           <span>{event.category}</span>
         </span>
       </div>
@@ -157,23 +258,107 @@ export function EventCard({ event, onSelect, artwork }: EventCardProps) {
           </span>
         </div>
 
-        {/* Circular Arrow Action Button */}
+        {/* Circular Enroll / Unenroll Action Button */}
         <button
           type="button"
-          aria-label={`View ${event.title}`}
-          className="shrink-0 w-8 h-8 @[520px]:w-9 @[520px]:h-9 @[760px]:w-10 @[760px]:h-10 rounded-full bg-white/90 border border-[#CFE2D8] flex items-center justify-center text-[#153829] shadow-xs group-hover:bg-[#153829] group-hover:text-white group-hover:border-[#153829] transition-colors"
+          disabled={buttonDisabled}
+          aria-pressed={isEnrolled}
+          aria-label={
+            isEnrolling
+              ? `Updating enrollment for ${event.title}`
+              : isEnrolled
+                ? `Leave ${event.title}`
+                : isFull
+                  ? `${event.title} is full`
+                  : `Enroll in ${event.title}`
+          }
+          title={
+            isEnrolling
+              ? "Updating..."
+              : isEnrolled
+                ? "Enrolled — click to leave"
+                : isFull
+                  ? "Event is full"
+                  : "Enroll in this event"
+          }
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!buttonDisabled) {
+              void onToggleEnroll?.(event);
+            }
+          }}
+          className={`group/btn shrink-0 w-8 h-8 @[520px]:w-9 @[520px]:h-9 @[760px]:w-10 @[760px]:h-10 rounded-full border flex items-center justify-center shadow-xs transition-colors ${
+            isEnrolling
+              ? "cursor-wait border-[#CFE2D8] bg-[#E3F1EA] text-[#153829]"
+              : isEnrolled
+                ? "cursor-pointer border-[#153829] bg-[#153829] text-white hover:border-red-600 hover:bg-red-600"
+                : isFull
+                  ? "cursor-not-allowed border-[#D4E6DC] bg-[#EEF5F1] text-[#6A8B7C] opacity-60"
+                  : "cursor-pointer border-[#CFE2D8] bg-white/90 text-[#153829] hover:border-[#153829] hover:bg-[#153829] hover:text-white group-hover:border-[#153829] group-hover:bg-[#153829] group-hover:text-white"
+          }`}
         >
-          <svg
-            className="w-4 h-4 @[760px]:w-[18px] @[760px]:h-[18px]"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 10h12M11 5l5 5-5 5" />
-          </svg>
+          {isEnrolling ? (
+            <svg
+              className="h-4 w-4 animate-spin @[760px]:h-[18px] @[760px]:w-[18px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                strokeWidth="3"
+              />
+              <path
+                className="opacity-90"
+                fill="currentColor"
+                d="M12 3a9 9 0 019 9h-3a6 6 0 00-6-6V3z"
+              />
+            </svg>
+          ) : isEnrolled ? (
+            <>
+              <svg
+                className="w-4 h-4 group-hover/btn:hidden @[760px]:w-[18px] @[760px]:h-[18px]"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 10.5l3.2 3.2L15 7" />
+              </svg>
+              <svg
+                className="hidden w-4 h-4 group-hover/btn:block @[760px]:w-[18px] @[760px]:h-[18px]"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l8 8M14 6l-8 8" />
+              </svg>
+            </>
+          ) : (
+            <svg
+              className="w-4 h-4 @[760px]:w-[18px] @[760px]:h-[18px]"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 10h12M11 5l5 5-5 5" />
+            </svg>
+          )}
         </button>
       </div>
     </article>

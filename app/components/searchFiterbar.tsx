@@ -1,21 +1,9 @@
 "use client";
 
-import React from "react";
-import type { EventCategory } from "./eventCardComponent";
+import React, { useMemo } from "react";
+import { DEFAULT_CATEGORIES, type EventCategory } from "./eventCardComponent";
 
 export type CategoryFilter = "All" | EventCategory;
-
-const FILTER_TABS: CategoryFilter[] = [
-  "All",
-  "Worship",
-  "Outreach",
-  "Media",
-  "Cleaning",
-  "Kids",
-  "Coordinators",
-  "Sound",
-  "Admin",
-];
 
 function CategoryTabIcon({ category }: { category: CategoryFilter }) {
   switch (category) {
@@ -89,6 +77,16 @@ function CategoryTabIcon({ category }: { category: CategoryFilter }) {
           <path d="M8 2L13 4v4.2c0 3.1-2.1 5.8-5 6.8-2.9-1-5-3.7-5-6.8V4l5-2z" />
         </svg>
       );
+    default:
+      return (
+        <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            d="M14.166 7.434a.8.8 0 010 1.132l-5.6 5.6a.8.8 0 01-1.132 0l-5.6-5.6A.8.8 0 011.6 8V4a2.4 2.4 0 012.4-2.4h4a.8.8 0 01.566.234l5.6 5.6zM4.8 4.8a.8.8 0 100-1.6.8.8 0 000 1.6z"
+            clipRule="evenodd"
+          />
+        </svg>
+      );
   }
 }
 
@@ -97,6 +95,7 @@ interface SearchFilterBarProps {
   onSearchChange: (value: string) => void;
   selectedCategory: CategoryFilter;
   onCategoryChange: (category: CategoryFilter) => void;
+  categories?: string[];
   onToggleFilterDrawer?: () => void;
 }
 
@@ -105,8 +104,24 @@ export function SearchFilterBar({
   onSearchChange,
   selectedCategory,
   onCategoryChange,
+  categories,
   onToggleFilterDrawer,
 }: SearchFilterBarProps) {
+  const filterTabs = useMemo<CategoryFilter[]>(() => {
+    const source =
+      categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+    const seen = new Set<string>(["all"]);
+    const tabs: CategoryFilter[] = ["All"];
+    for (const raw of source) {
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      tabs.push(trimmed);
+    }
+    return tabs;
+  }, [categories]);
   return (
     <div className="w-full flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
       {/* Left: Pill Search Input */}
@@ -149,7 +164,7 @@ export function SearchFilterBar({
         aria-label="Filter by serving category"
         className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto py-1 no-scrollbar"
       >
-        {FILTER_TABS.map((category) => {
+        {filterTabs.map((category) => {
           const isActive = selectedCategory === category;
 
           return (

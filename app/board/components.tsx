@@ -114,7 +114,7 @@ export function NavTabItem({
         showLabel ? "justify-between px-4 py-2.5" : "justify-center p-2.5"
       } ${
         active
-          ? "bg-gradient-to-tr from-[#A5DEC0]/25 via-[#A5DEC0]/10 to-transparent text-white shadwow-md ring-1 ring-white/20"
+          ? "bg-gradient-to-tr from-[#A5DEC0]/25 via-[#A5DEC0]/10 to-transparent text-white shadow-md ring-1 ring-white/20"
           : "text-white/75 hover:bg-gradient-to-tr hover:from-[#A5DEC0]/25 hover:via-[#A5DEC0]/10 hover:to-transparent hover:text-white"
       }`}
     >
@@ -180,10 +180,34 @@ export function SidebarLeafFooter({ issidebaropen }: SidebarLeafFooterProps) {
                 <stop offset="0%" stopColor="#77BA98" stopOpacity="0.7" />
                 <stop offset="100%" stopColor="#A5DEC0" stopOpacity="0.5" />
               </linearGradient>
+
+              <radialGradient
+                id="leafAmbient"
+                cx="148"
+                cy="78"
+                r="82"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#A5DEC0" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#164E3B" stopOpacity="0" />
+              </radialGradient>
+
+              <linearGradient
+                id="midHill"
+                x1="0"
+                y1="130"
+                x2="0"
+                y2="260"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#2A6549" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#123B2C" stopOpacity="0.88" />
+              </linearGradient>
             </defs>
 
             {/* Background gradient */}
             <rect width="220" height="260" fill="url(#footerGradient)" />
+            <rect width="220" height="260" fill="url(#leafAmbient)" />
 
             {/* Leaf */}
             <path
@@ -197,25 +221,6 @@ export function SidebarLeafFooter({ issidebaropen }: SidebarLeafFooterProps) {
             />
 
             {/* Leaf vein */}
-            <path
-              d="M95 116C127 90 157 65 186 40"
-              stroke="#194230"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              opacity="0.55"
-            />
-            <rect width="220" height="260" fill="url(#leafAmbient)" />
-
-            <path
-              d="M95 116C98 72 136 45 188 38C158 66 126 92 95 116Z"
-              fill="url(#leafTop)"
-            />
-
-            <path
-              d="M95 116C136 120 174 92 188 38C158 66 126 92 95 116Z"
-              fill="url(#leafBottom)"
-            />
-
             <path
               d="M95 116C127 90 157 65 186 40"
               stroke="#194230"

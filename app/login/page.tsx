@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { API_BASE_URL, SESSION_KEY } from "../../lib/api";
 function WalkingChrist({ size = 64 }: { size?: number }) {
   return (
     <div
@@ -203,24 +204,20 @@ export default function LoginPage() {
       return;
     }
     const url = isSignUp
-      ? "http://localhost:1324/api/users"
-      : "http://localhost:1324/api/users/login";
+      ? `${API_BASE_URL}/api/users`
+      : `${API_BASE_URL}/api/users/login`;
     try {
       const responce = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const data = await responce.json();
+      const data = await responce.json().catch(() => null);
       if (!responce.ok) {
-        setError(data.mssg || "Something went wrong refresh!!");
+        setError(data?.mssg || "Something went wrong refresh!!");
         return;
       }
 
-      if (!data.token){
-        setError("No auth token was returned");
-        return;
-      }
       if (isSignUp) {
         setError("");
         setSuccess("Account created successfully you can log in!!");
@@ -229,7 +226,10 @@ export default function LoginPage() {
         setPassword("");
         return;
       }
-      const SESSION_KEY = "user.session";
+      if (!data?.token) {
+        setError("No auth token was returned");
+        return;
+      }
       sessionStorage.setItem(
         SESSION_KEY,
         JSON.stringify({ username, token: data.token }),
