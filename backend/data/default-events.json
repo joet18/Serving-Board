@@ -1,0 +1,58 @@
+[
+  {
+    "title": "Sunday Worship Team",
+    "date": "2027-01-03",
+    "category": "Worship",
+    "capacity": 10,
+    "description": "Lead the congregation in praise through vocals and instruments."
+  },
+  {
+    "title": "Community Food Drive",
+    "date": "2027-01-09",
+    "category": "Outreach",
+    "capacity": 20,
+    "description": "Sort donations and serve hot meals to families in our neighborhood."
+  },
+  {
+    "title": "Livestream & Camera Crew",
+    "date": "2027-01-03",
+    "category": "Media",
+    "capacity": 6,
+    "description": "Capture the Sunday service on camera and manage the live broadcast."
+  },
+  {
+    "title": "Sanctuary Reset & Clean-Up",
+    "date": "2027-01-02",
+    "category": "Cleaning",
+    "capacity": 12,
+    "description": "Tidy rows, wipe down shared spaces, and prepare the hall for Sunday."
+  },
+  {
+    "title": "Sunday School Helpers",
+    "date": "2027-01-03",
+    "category": "Kids",
+    "capacity": 8,
+    "description": "Lead Bible stories, crafts, and welcoming activities for children."
+  },
+  {
+    "title": "Service Floor Coordinators",
+    "date": "2027-01-03",
+    "category": "Coordinators",
+    "capacity": 5,
+    "description": "Guide volunteers, manage check-ins, and keep service flow on schedule."
+  },
+  {
+    "title": "Sound & Audio Mixing",
+    "date": "2027-01-03",
+    "category": "Sound",
+    "capacity": 4,
+    "description": "Run stage microphones, monitors, and balanced sanctuary audio."
+  },
+  {
+    "title": "Welcome Desk & Registration",
+    "date": "2027-01-10",
+    "category": "Admin",
+    "capacity": 4,
+    "description": "Greet new guests, manage weekly rosters, and answer service questions."
+  }
+]
