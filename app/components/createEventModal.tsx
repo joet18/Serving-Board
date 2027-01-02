@@ -227,6 +227,7 @@ export function CreateEventModal({
             <input
               id="create-event-title-input"
               type="text"
+              maxLength={160}
               required
               disabled={isSubmitting}
               value={title}
@@ -382,6 +383,7 @@ export function CreateEventModal({
             <textarea
               id="create-event-description"
               rows={3}
+              maxLength={2000}
               disabled={isSubmitting}
               value={description}
               onChange={(e) => setDescription(e.target.value)}

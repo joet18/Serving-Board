@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { API_BASE_URL, SESSION_KEY } from "../../lib/api";
 function WalkingChrist({ size = 64 }: { size?: number }) {
   return (
@@ -181,14 +181,17 @@ function WalkingChrist({ size = 64 }: { size?: number }) {
   );
 }
 
-export default function LoginPage() {
+function LoginCard({ initialSignUp }: { initialSignUp: boolean }) {
   const router = useRouter();
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(initialSignUp);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
   function switchMode(signUp: boolean) {
+    if (isSubmittingRef.current) return;
     setIsSignUp(signUp);
     setUsername("");
     setPassword("");
@@ -197,20 +200,24 @@ export default function LoginPage() {
   }
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setError("");
     setSuccess("");
-    if (!username.trim() || !password.trim()) {
+    const trimmedUsername = username.trim();
+    if (!trimmedUsername || !password.trim()) {
       setError("Please fill in all fields");
       return;
     }
     const url = isSignUp
       ? `${API_BASE_URL}/api/users`
       : `${API_BASE_URL}/api/users/login`;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
     try {
       const responce = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: trimmedUsername, password }),
       });
       const data = await responce.json().catch(() => null);
       if (!responce.ok) {
@@ -230,25 +237,36 @@ export default function LoginPage() {
         setError("No auth token was returned");
         return;
       }
-      sessionStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({ username, token: data.token }),
-      );
+      try {
+        sessionStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({ username: trimmedUsername, token: data.token }),
+        );
+      } catch (storageErr) {
+        console.error("Session storage error:", storageErr);
+        setError(
+          "Signed in, but could not save your session. Check browser storage settings and try again.",
+        );
+        return;
+      }
       router.replace("/board");
     } catch (err) {
       console.error(`Authentication error:`, err);
       setError("Unable to reach server refresh and try again!!");
       return;
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
     }
   }
   return (
-    <main className="min-h-screen bg-[#f4f8f9] flex flex-col items-center justify-center px-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-4 py-8">
       {/* Heading */}
-      <header className="mb-5 text-center">
+      <header className="animate-fade-up mb-5 text-center">
         <WalkingChrist />
 
-        <h1 className="text-3xl font-bold text-slate-800">Serve</h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <h1 className="text-3xl font-bold text-[#123d30]">Serve</h1>
+        <p className="mt-2 text-sm text-[#52796a]">
           {isSignUp
             ? "Sign up to help on Sunday's"
             : "Sign in to access your account"}
@@ -256,36 +274,34 @@ export default function LoginPage() {
       </header>
 
       {/* Login card */}
-      <section className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="animate-modal-pop w-full max-w-sm rounded-3xl border border-[#DCEAE2] bg-white/80 p-6 shadow-[0_18px_42px_-12px_rgba(21,56,41,0.12)] backdrop-blur-md">
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <div className="flex rounded-lg bg-[#e2f1ee] p-1">
+          <div className="flex rounded-lg bg-[#E3F1EA]/90 p-1">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => {
                 switchMode(false);
               }}
-              className={`flex-1 rounded-md  py-2
-              ${
+              className={`flex-1 rounded-md py-2 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
                 !isSignUp
-                  ? "bg-white font-semibold text-teal-700 shadow-sm"
-                  : "text-slate-600"
-              }
-              `}
+                  ? "bg-white font-semibold text-[#164E3B] shadow-sm"
+                  : "text-[#4C6B5D]"
+              }`}
             >
               Sign In
             </button>
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => {
                 switchMode(true);
               }}
-              className={`flex-1 rounded-md  py-2
-              ${
+              className={`flex-1 rounded-md py-2 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
                 isSignUp
-                  ? "bg-white font-semibold text-teal-700 shadow-sm"
-                  : "text-slate-600"
-              }
-              `}
+                  ? "bg-white font-semibold text-[#164E3B] shadow-sm"
+                  : "text-[#4C6B5D]"
+              }`}
             >
               Sign up
             </button>
@@ -293,16 +309,18 @@ export default function LoginPage() {
           <input
             type="text"
             placeholder={isSignUp ? "Create Username" : "Username"}
+            disabled={isSubmitting}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-slate-800 outline-none  focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30"
+            className="w-full rounded-lg border border-[#DCEAE2] bg-white/90 px-3 py-3 text-[#123d30] outline-none transition-colors placeholder:text-[#52796a]/65 focus:border-[#164E3B] focus:ring-2 focus:ring-[#164E3B]/20 disabled:cursor-not-allowed disabled:opacity-60"
           />
           <input
             type="password"
             placeholder={isSignUp ? "Create Password" : "Password"}
+            disabled={isSubmitting}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-slate-800 outline-none  focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30"
+            className="w-full rounded-lg border border-[#DCEAE2] bg-white/90 px-3 py-3 text-[#123d30] outline-none transition-colors placeholder:text-[#52796a]/65 focus:border-[#164E3B] focus:ring-2 focus:ring-[#164E3B]/20 disabled:cursor-not-allowed disabled:opacity-60"
           />
           {error && (
             <p className="flex items-center gap-2 text-sm text-red-500">
@@ -325,12 +343,38 @@ export default function LoginPage() {
           )}
           <button
             type="submit"
-            className="w-full rounded-lg bg-teal-700 py-3 font-semibold text-white hover:bg-teal-800"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-[#164E3B] py-3 font-semibold text-white transition-all duration-200 hover:bg-[#1e4d39] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSignUp ? "Create Account" : "Login"}
+            {isSubmitting
+              ? isSignUp
+                ? "Creating Account..."
+                : "Signing In..."
+              : isSignUp
+                ? "Create Account"
+                : "Login"}
           </button>
         </form>
       </section>
     </main>
+  );
+}
+
+function LoginContent() {
+  const searchParams = useSearchParams();
+  const initialSignUp = searchParams.get("mode") === "signup";
+  return (
+    <LoginCard
+      key={initialSignUp ? "signup" : "signin"}
+      initialSignUp={initialSignUp}
+    />
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginContent />
+    </Suspense>
   );
 }
