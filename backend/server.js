@@ -1,5 +1,10 @@
 require("dotenv").config();
 
+if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+  console.error("FATAL: JWT_SECRET environment variable is required.");
+  process.exit(1);
+}
+
 const express = require("express");
 const cors = require("cors");
 const fs = require("fs").promises;
@@ -9,8 +14,10 @@ const eventRouters = require("./Routers/eventrouters");
 const db = require("./db/db");
 
 const defaultEventsPath = path.join(__dirname, "data/default-events.json");
+const CORS_ERROR_MESSAGE = "Origin not allowed by CORS.";
 
 const app = express();
+app.disable("x-powered-by");
 const PORT = Number(process.env.PORT) || 1324;
 
 function parseAllowedOrigins() {
@@ -26,7 +33,54 @@ function parseAllowedOrigins() {
   return new Set(configured);
 }
 
+function createRateLimiter({ windowMs, max, message }) {
+  const hits = new Map();
+  const cleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of hits) {
+      if (now >= entry.resetAt) {
+        hits.delete(key);
+      }
+    }
+  }, windowMs);
+  cleanup.unref();
+
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || req.socket?.remoteAddress || "unknown";
+    let entry = hits.get(key);
+    if (!entry || now >= entry.resetAt) {
+      entry = { count: 0, resetAt: now + windowMs };
+      hits.set(key, entry);
+    }
+    entry.count += 1;
+    if (entry.count > max) {
+      const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ mssg: message, error: message });
+    }
+    return next();
+  };
+}
+
 const allowedOrigins = parseAllowedOrigins();
+const authRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many authentication attempts. Please try again later.",
+});
+const writeRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: "Too many write requests. Please slow down and try again.",
+});
+
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 
 app.use(
   cors({
@@ -37,9 +91,8 @@ app.use(
       if (allowedOrigins.has(normalized)) {
         return callback(null, true);
       }
-      return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+      return callback(new Error(CORS_ERROR_MESSAGE));
     },
-    credentials: true,
   }),
 );
 app.use(express.json());
@@ -54,12 +107,24 @@ app.get("/health", async (_req, res) => {
   }
 });
 
+app.post("/api/users/login", authRateLimiter);
+app.post("/api/users", authRateLimiter);
+app.use("/api", (req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
+    return next();
+  }
+  return writeRateLimiter(req, res, next);
+});
+
 app.use("/api/users", usersRouters);
 app.use("/api/events", eventRouters);
 
 app.use((err, _req, res, _next) => {
-  if (err && typeof err.message === "string" && err.message.startsWith("Origin not allowed by CORS:")) {
-    return res.status(403).json({ error: err.message });
+  if (err && err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Invalid JSON payload." });
+  }
+  if (err && err.message === CORS_ERROR_MESSAGE) {
+    return res.status(403).json({ error: CORS_ERROR_MESSAGE });
   }
   console.error("Unhandled server error:", err);
   return res.status(500).json({ error: "Internal server error." });

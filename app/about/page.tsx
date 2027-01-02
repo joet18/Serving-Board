@@ -27,10 +27,7 @@ import {
   type EventCategory,
 } from "../components/eventCardComponent";
 import { FaqAccordion } from "../components/FaqAccordion";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:1324";
-const SESSION_KEY = "user.session";
+import { API_BASE_URL, SESSION_KEY } from "../../lib/api";
 
 interface ImpactStats {
   openOpportunities: number | null;
@@ -235,7 +232,7 @@ export default function AboutPage() {
     } catch {
       // Ignore storage access errors during sign-out navigation.
     }
-    router.replace("/login");
+    router.replace("/");
   }
 
   const contentPadding = isSidebarOpen ? "pl-8" : "pl-24";

@@ -8,8 +8,7 @@ import {
   NavTabItem,
   SidebarLeafFooter,
 } from "../board/components";
-
-const SESSION_KEY = "user.session";
+import { SESSION_KEY } from "../../lib/api";
 
 export interface DashboardShellProps {
   activeRoute: "board" | "my-events" | "about";
@@ -54,7 +53,7 @@ export function DashboardShell({
     } catch {
       // Ignore storage access errors during sign-out navigation.
     }
-    router.replace("/login");
+    router.replace("/");
   }
 
   return (

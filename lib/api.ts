@@ -1,5 +1,6 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:1324";
+const rawApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+
+export const API_BASE_URL = rawApiUrl || "http://localhost:1324";
 
 export const SESSION_KEY = "user.session";
 

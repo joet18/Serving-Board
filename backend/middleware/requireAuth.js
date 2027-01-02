@@ -2,6 +2,29 @@ const jwt = require("jsonwebtoken");
 const db = require("../db/db");
 require("dotenv").config();
 
+const MAX_INT4 = 2147483647;
+const POSITIVE_INT_PATTERN = /^[1-9]\d*$/;
+const JWT_ERROR_NAMES = new Set([
+  "JsonWebTokenError",
+  "TokenExpiredError",
+  "NotBeforeError",
+]);
+
+function parsePositiveInt4(value) {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value >= 1 && value <= MAX_INT4
+      ? value
+      : null;
+  }
+  if (typeof value !== "string" || !POSITIVE_INT_PATTERN.test(value)) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= MAX_INT4
+    ? parsed
+    : null;
+}
+
 async function resolveUserFromToken(authHeader) {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return null;
@@ -11,16 +34,33 @@ async function resolveUserFromToken(authHeader) {
     return null;
   }
 
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  if (decoded.id && decoded.username) {
-    return { id: Number(decoded.id), username: decoded.username };
+  const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+    algorithms: ["HS256"],
+  });
+  if (!decoded || typeof decoded !== "object") {
+    return null;
+  }
+
+  if (decoded.id !== undefined) {
+    const userId = parsePositiveInt4(decoded.id);
+    if (!userId) {
+      return null;
+    }
+    const result = await db.query(
+      "SELECT id, username FROM users WHERE id = $1",
+      [userId],
+    );
+    if (result.rows.length === 0) {
+      return null;
+    }
+    return { id: result.rows[0].id, username: result.rows[0].username };
   }
 
   // Support legacy tokens that only carry { username }.
-  if (decoded.username) {
+  if (typeof decoded.username === "string" && decoded.username.trim()) {
     const result = await db.query(
       "SELECT id, username FROM users WHERE username = $1",
-      [decoded.username],
+      [decoded.username.trim()],
     );
     if (result.rows.length > 0) {
       return { id: result.rows[0].id, username: result.rows[0].username };
@@ -42,8 +82,12 @@ const requireAuth = async (req, res, next) => {
     }
     req.user = user;
     return next();
-  } catch {
-    return res.status(401).json({ mssg: "Invalid or expired token", error: "Invalid or expired token" });
+  } catch (err) {
+    if (err && JWT_ERROR_NAMES.has(err.name)) {
+      return res.status(401).json({ mssg: "Invalid or expired token", error: "Invalid or expired token" });
+    }
+    console.error("Auth verification error:", err);
+    return res.status(500).json({ mssg: "Internal server error.", error: "Internal server error." });
   }
 };
 

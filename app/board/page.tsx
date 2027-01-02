@@ -565,7 +565,7 @@ function BoardPageContent() {
     } catch {
       // Ignore storage access errors during sign-out navigation.
     }
-    router.replace("/login");
+    router.replace("/");
   }
 
   const hasActiveFilters =

@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const {
-  loadUserData,
+  findUserById,
   createUser,
   findUserByUsername,
   updateUserPassword,
@@ -16,30 +16,50 @@ function isAuthorizedUser(reqUser, paramId) {
   return reqUser.username === paramId || String(reqUser.id) === paramId;
 }
 
+function getSafeBody(req) {
+  return req.body && typeof req.body === "object" && !Array.isArray(req.body)
+    ? req.body
+    : {};
+}
+
 // routes
-router.get("/", requireAuth, async (_req, res) => {
+router.get("/", requireAuth, async (req, res) => {
   try {
-    const userData = await loadUserData();
-    return res.json(userData);
+    const safeUser = await findUserById(req.user.id);
+    if (!safeUser) {
+      return res
+        .status(401)
+        .json({ mssg: "Invalid or expired token", error: "Invalid or expired token" });
+    }
+    return res.json([safeUser]);
   } catch (err) {
     console.error("GET /api/users error:", err);
-    return res.status(500).json({ mssg: "Failed to load users" });
+    return res.status(500).json({ mssg: "Internal server error." });
   }
 });
 
 router.post("/", async (req, res) => {
   try {
-    const rawUsername = req.body?.username;
-    const password = req.body?.password;
-    const username = typeof rawUsername === "string" ? rawUsername.trim() : "";
+    const body = getSafeBody(req);
+    const rawUsername = body.username;
+    const password = body.password;
 
-    if (!username) {
-      return res.status(400).json({ mssg: "Username is required" });
+    if (typeof rawUsername !== "string" || typeof password !== "string") {
+      return res.status(400).json({ mssg: "Username and password must be strings" });
     }
-    if (typeof password !== "string" || password.length < 6) {
+
+    const username = rawUsername.trim();
+    if (username.length < 1 || username.length > 100) {
       return res
         .status(400)
-        .json({ mssg: "Password must be at least 6 characters" });
+        .json({ mssg: "Username must be between 1 and 100 characters" });
+    }
+
+    const passwordBytes = Buffer.byteLength(password, "utf8");
+    if (passwordBytes < 6 || passwordBytes > 72) {
+      return res
+        .status(400)
+        .json({ mssg: "Password must be between 6 and 72 bytes (UTF-8)" });
     }
 
     const existingUsr = await findUserByUsername(username);
@@ -58,17 +78,22 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ mssg: "username already taken" });
     }
     console.error("POST /api/users error:", err);
-    return res.status(500).json({ mssg: "Failed to create account" });
+    return res.status(500).json({ mssg: "Internal server error." });
   }
 });
 
 router.post("/login", async (req, res) => {
   try {
-    const rawUsername = req.body?.username;
-    const password = req.body?.password;
-    const username = typeof rawUsername === "string" ? rawUsername.trim() : "";
+    const body = getSafeBody(req);
+    const rawUsername = body.username;
+    const password = body.password;
 
-    if (!username || typeof password !== "string" || !password) {
+    if (typeof rawUsername !== "string" || typeof password !== "string") {
+      return res.status(400).json({ mssg: "Username and password must be strings" });
+    }
+
+    const username = rawUsername.trim();
+    if (!username || !password) {
       return res.status(400).json({ mssg: "Username and password are required" });
     }
 
@@ -93,14 +118,14 @@ router.post("/login", async (req, res) => {
     const token = jwt.sign(
       { id: existingUsr.id, username: existingUsr.username },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" },
+      { algorithm: "HS256", expiresIn: "1h" },
     );
     return res
       .status(200)
       .json({ mssg: `Login Successful ${existingUsr.username}`, token });
   } catch (err) {
     console.error("POST /api/users/login error:", err);
-    return res.status(500).json({ mssg: "Failed to sign in" });
+    return res.status(500).json({ mssg: "Internal server error." });
   }
 });
 
@@ -120,11 +145,16 @@ router.patch("/:id", requireAuth, async (req, res) => {
         .json({ mssg: "You are not authorized to edit this user" });
     }
 
-    const password = req.body?.password;
-    if (typeof password !== "string" || password.length < 6) {
+    const body = getSafeBody(req);
+    const password = body.password;
+    if (typeof password !== "string") {
+      return res.status(400).json({ mssg: "Password must be a string" });
+    }
+    const passwordBytes = Buffer.byteLength(password, "utf8");
+    if (passwordBytes < 6 || passwordBytes > 72) {
       return res
         .status(400)
-        .json({ mssg: "Password must be at least 6 characters" });
+        .json({ mssg: "Password must be between 6 and 72 bytes (UTF-8)" });
     }
 
     const hashpassword = await bcrypt.hash(password, 10);
@@ -140,7 +170,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
     });
   } catch (err) {
     console.error("PATCH /api/users/:id error:", err);
-    return res.status(500).json({ mssg: "Failed to update user" });
+    return res.status(500).json({ mssg: "Internal server error." });
   }
 });
 
@@ -164,7 +194,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
     });
   } catch (err) {
     console.error("DELETE /api/users/:id error:", err);
-    return res.status(500).json({ mssg: "Failed to delete user" });
+    return res.status(500).json({ mssg: "Internal server error." });
   }
 });
 
